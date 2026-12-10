@@ -30,8 +30,8 @@ OPROW=""
 [ -n "$OPERATOR" ] && OPROW="<div class=row><span>Operator</span><b>$OPERATOR</b></div>"
 MODEL=$(getprop ro.product.model)
 ANDROID=$(getprop ro.build.version.release)
-DATA=$(settings get global mobile_data 2>/dev/null)
-[ "$DATA" = "1" ] && DATA="NYALA" || DATA="MATI"
+DATA="MATI"
+ip addr show ccmni1 2>/dev/null | grep -q "inet " && DATA="NYALA"
 NEIGH=$(ip neigh show dev ap0 2>/dev/null | grep REACHABLE)
 CLIENTS=$(printf '%s\n' "$NEIGH" | awk 'NF{printf "<div class=row><span>%s</span><span class=mono>%s</span></div>", $1, $3}')
 [ -n "$CLIENTS" ] || CLIENTS='<p class=muted>Belum ada perangkat konek.</p>'

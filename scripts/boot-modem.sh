@@ -8,7 +8,7 @@ setprop ro.adb.secure 0
 setprop service.adb.tcp.port 5555
 stop adbd
 start adbd
-cmd phone data enable
+svc data enable
 cmd wifi set-wifi-enabled enabled
 sleep 15
 CFG=/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml
