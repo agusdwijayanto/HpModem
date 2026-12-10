@@ -68,7 +68,7 @@ HP mati total baterai habis: nyalakan manual pakai tombol Power sekali, sesudah 
 
 ## HP yang sudah terbukti
 
-- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy.
+- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, laporan baterai suhu di browser, cas berhenti di 90 persen.
 
 HP kamu jalan? Tambahkan ke daftar ini lewat pull request.
 
