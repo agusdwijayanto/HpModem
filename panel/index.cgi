@@ -44,7 +44,7 @@ if [ "$REQUEST_METHOD" = "POST" ]; then
       MSG="Nama dan password hanya huruf, angka, titik, garis bawah, strip, @, dan spasi.";;
     *)
       if [ -n "$NEWSSID" ] && [ ${#NEWSSID} -le 32 ] && [ ${#NEWPASS} -ge 8 ] && [ ${#NEWPASS} -le 63 ]; then
-        awk -v ssid="$NEWSSID" -v pass="$NEWPASS" '{gsub(/name="WifiSsid">[^<]*</,"name=\"WifiSsid\">&quot;" ssid "&quot;<"); gsub(/name="Passphrase">[^<]*</,"name=\"Passphrase\">" pass "<"); print}' "$CFG" > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
+        awk -v ssid="$NEWSSID" -v pass="$NEWPASS" '{gsub(/name="WifiSsid">[^<]*</,"name=\"WifiSsid\">\&quot;" ssid "\&quot;<"); gsub(/name="Passphrase">[^<]*</,"name=\"Passphrase\">" pass "<"); print}' "$CFG" > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
         MSG="Setelan tersimpan. Restart hotspot buat menerapkannya."
       else
         MSG="Nama maksimal 32 karakter, password 8 sampai 63 karakter."
@@ -71,7 +71,7 @@ MODEL=$(getprop ro.product.model)
 ANDROID=$(getprop ro.build.version.release)
 DATA=$(settings get global mobile_data 2>/dev/null)
 [ "$DATA" = "1" ] && DATA="NYALA" || DATA="MATI"
-NEIGH=$(ip neigh show dev ap0 2>/dev/null | grep -E "REACHABLE|DELAY|PROBE")
+NEIGH=$(ip neigh show dev ap0 2>/dev/null | grep REACHABLE)
 CLIENTS=$(printf '%s\n' "$NEIGH" | awk 'NF{printf "<div class=row><span>%s</span><span class=mono>%s</span></div>", $1, $3}')
 [ -n "$CLIENTS" ] || CLIENTS='<p class=muted>Belum ada perangkat konek.</p>'
 NCLIENT=$(printf '%s\n' "$NEIGH" | grep -c .)

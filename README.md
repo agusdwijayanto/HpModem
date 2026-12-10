@@ -28,6 +28,8 @@ IP hotspot berubah tiap reboot, itu bawaan Android. Tiap habis reboot lihat alam
 
 ## Panel setelan
 
+Panel tidak pakai login. Siapa pun yang konek hotspot dan membuka panel bisa restart hotspot, reboot HP, dan ganti nama serta password. Token di form hanya menghalangi serangan dari halaman web lain, bukan dari klien hotspot. Jangan bagi password hotspot ke orang yang tidak dipercaya.
+
 Buka `http://IP_ROUTER:8080` dari perangkat yang konek hotspot. Isinya status hotspot, baterai dan suhu, WiFi sumber, operator, data seluler, lama nyala, perangkat terhubung, setelan nama dan password hotspot, restart hotspot, dan reboot HP. Blokir Iklan: Coming Soon.
 
 ## Jaga baterai dan suhu
