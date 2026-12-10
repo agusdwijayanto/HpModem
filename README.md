@@ -2,7 +2,7 @@
 
 Ubah HP Android bekas jadi modem hotspot otomatis. Gratis, buat siapa saja.
 
-HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Baterai dan suhu bisa dilihat dari browser HP yang konek hotspot. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script.
+HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Panel setelan modem bisa dibuka dari browser HP yang konek hotspot: baterai, suhu, jaringan sumber, perangkat terhubung, ganti nama dan password, restart hotspot, reboot HP. Semua data dibaca langsung dari HP, tidak ada angka karangan. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script.
 
 ## Syarat
 
@@ -12,7 +12,7 @@ HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, AD
 
 ## Cara pasang
 
-1. Atur nama dan password hotspot di Setelan HP dulu, sekali saja. Password buat panjang dan tidak gampang ditebak.
+1. Atur nama dan password hotspot di Setelan HP dulu, sekali saja, keamanan WPA2 dan band 2,4 GHz biar perangkat lama ikut bisa konek. Password buat panjang dan tidak gampang ditebak.
 2. Colok HP ke laptop, clone repo ini, jalankan pemasang:
 
 ```bash
@@ -22,9 +22,13 @@ sh install.sh
 ```
 
 3. Reboot HP. Tunggu sekitar 2 menit, hotspot muncul sendiri pakai nama dan password dari Setelan.
-4. HP lain konek hotspot itu. Laporan baterai dan suhu: buka rincian jaringan WiFi di HP yang konek, lihat alamat Router, buka `http://IP_ROUTER:8080` di browser.
+4. HP lain konek hotspot itu. Panel setelan: buka rincian jaringan WiFi di HP yang konek, lihat alamat Router, buka `http://IP_ROUTER:8080` di browser.
 
 IP hotspot berubah tiap reboot, itu bawaan Android. Tiap habis reboot lihat alamat Router-nya dulu.
+
+## Panel setelan
+
+Buka `http://IP_ROUTER:8080` dari perangkat yang konek hotspot. Isinya status hotspot, baterai dan suhu, WiFi sumber, operator, data seluler, lama nyala, perangkat terhubung, setelan nama dan password hotspot, restart hotspot, dan reboot HP. Blokir Iklan: Coming Soon.
 
 ## Jaga baterai dan suhu
 
@@ -58,7 +62,7 @@ Lalu reboot. Hotspot tidak nyala sendiri lagi.
 
 ## Tanya jawab
 
-Hotspot tidak nyala sesudah reboot: cek tiga script ada di `/data/adb/service.d/` dan izinnya 755. Sebagian HP menolak perintah start-softap, di HP begitu jalur ini tidak jalan.
+Hotspot tidak nyala sesudah reboot: cek script ada di `/data/adb/service.d/` dan izinnya 755. Sebagian HP menolak perintah start-softap, di HP begitu jalur ini tidak jalan.
 
 Hotspot nyala tapi tidak ada internet: cek HP modem konek WiFi sumber atau data seluler SIM. Script meneruskan internet dari mana pun sumbernya, WiFi atau SIM.
 
@@ -68,7 +72,7 @@ HP mati total baterai habis: nyalakan manual pakai tombol Power sekali, sesudah 
 
 ## HP yang sudah terbukti
 
-- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, laporan baterai suhu di browser, cas berhenti di 90 persen.
+- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, panel setelan data real di browser, laptop lama konek sesudah band 2,4 GHz dan WPA2, cas berhenti di 90 persen.
 
 HP kamu jalan? Tambahkan ke daftar ini lewat pull request.
 
