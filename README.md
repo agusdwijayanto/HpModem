@@ -2,7 +2,7 @@
 
 Ubah HP Android bekas jadi modem hotspot otomatis. Gratis, buat siapa saja.
 
-HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Panel setelan modem bisa dibuka dari browser HP yang konek hotspot: baterai, suhu, jaringan sumber, perangkat terhubung, ganti nama dan password, restart hotspot, reboot HP. Semua data dibaca langsung dari HP, tidak ada angka karangan. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script.
+HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Panel setelan modem bisa dibuka dari browser HP yang konek hotspot: baterai, suhu, jaringan sumber, perangkat terhubung, ganti nama dan password, restart hotspot, reboot HP. Semua data dibaca langsung dari HP, tidak ada angka karangan. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script. Password hotspot tersimpan plaintext di file setelan Android HP itu sendiri, itu bawaan Android.
 
 ## Syarat
 
@@ -50,7 +50,7 @@ Di HP modem tidak perlu pasang apa-apa. Di HP pengontrol pasang aplikasi Scrcpy 
 
 ## Keamanan
 
-ADB dibuat otomatis lolos tanpa kotak izin, biar kontrol dari HP lain tidak nyangkut. Itu cuma berlaku buat yang sudah masuk jaringan hotspot. Penjaga utamanya password hotspot: pemegang password bisa masuk ADB dan kontrol HP modem penuh. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
+ADB dibuat otomatis lolos tanpa kotak izin, biar kontrol dari HP lain tidak nyangkut. Port ADB 5555 terbuka di semua antarmuka HP, siapa pun yang bisa menjangkau HP bisa mencoba konek. Penjaga utamanya password hotspot dan jaringan tempat HP berada: pemegang password bisa masuk ADB dan kontrol HP modem penuh. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
 
 ## Copot
 
