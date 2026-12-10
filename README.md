@@ -32,7 +32,7 @@ Buka `http://IP_ROUTER:8080` dari perangkat yang konek hotspot. Isinya status ho
 
 ## Jaga baterai dan suhu
 
-Pasang modul ACC (Advanced Charging Controller) dari Magisk buat cas berhenti di 90 persen dan jalan lagi di 30 persen, plus jaga suhu. Contoh setelan yang dipakai di HP uji:
+ACC tidak dipasang otomatis oleh installer. Pasang modul ACC (Advanced Charging Controller) manual dari Magisk buat cas berhenti di 90 persen dan jalan lagi di 30 persen, plus jaga suhu. Contoh setelan yang dipakai di HP uji:
 
 ```bash
 acc 90 30

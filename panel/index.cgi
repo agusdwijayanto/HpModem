@@ -23,25 +23,33 @@ restart_hotspot() {
   iptables -C FORWARD ! -i ap0 -o ap0 -m state --state RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || iptables -A FORWARD ! -i ap0 -o ap0 -m state --state RELATED,ESTABLISHED -j ACCEPT
 }
 
-urldecode() { printf '%s' "$1" | sed 's/+/ /g; s/%20/ /g; s/%40/@/g; s/%2E/./g; s/%2D/-/g; s/%5F/_/g'; }
+urldecode() { printf '%s' "$1" | sed 's/+/ /g; s/%/\\x/g' | xargs -0 printf '%b' 2>/dev/null; }
+TOKENFILE=/data/adb/hpmodem-panel/token
+[ -s "$TOKENFILE" ] || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$TOKENFILE"
+TOKEN=$(cat "$TOKENFILE")
+field() { urldecode "$(printf '%s' "$BODY" | tr '&' '\n' | sed -n "s/^$1=//p")"; }
 
 MSG=""
-case "$QUERY_STRING" in
-  *action=restart*) restart_hotspot; MSG="Hotspot di-restart. Sambung ulang WiFi kalau putus.";;
-  *action=reboot*) MSG="HP reboot. Tunggu hotspot muncul lagi."; (sleep 2; reboot) &;;
-esac
-
 if [ "$REQUEST_METHOD" = "POST" ]; then
   BODY=$(cat)
-  NEWSSID=$(urldecode "$(printf '%s' "$BODY" | sed -n 's/.*ssid=\([^&]*\).*/\1/p')")
-  NEWPASS=$(urldecode "$(printf '%s' "$BODY" | sed -n 's/.*pass=\([^&]*\).*/\1/p')")
-  if [ -n "$NEWSSID" ] && [ ${#NEWPASS} -ge 8 ]; then
-    cp "$CFG" "$CFG.bak"
-    sed -i "s|\(name=\"WifiSsid\">\)[^<]*<|\1\&quot;$NEWSSID\&quot;<|" "$CFG"
-    sed -i "s|\(name=\"Passphrase\">\)[^<]*<|\1$NEWPASS<|" "$CFG"
-    MSG="Setelan tersimpan. Restart hotspot buat menerapkannya."
+  if [ "$(field token)" != "$TOKEN" ]; then
+    MSG="Token tidak cocok. Muat ulang halaman lalu coba lagi."
+  elif [ "$(field action)" = "restart" ]; then
+    restart_hotspot; MSG="Hotspot di-restart. Sambung ulang WiFi kalau putus."
+  elif [ "$(field action)" = "reboot" ]; then
+    MSG="HP reboot. Tunggu hotspot muncul lagi."; (sleep 2; reboot) &
   else
-    MSG="Nama tidak boleh kosong, password minimal 8 karakter."
+    NEWSSID=$(field ssid); NEWPASS=$(field pass)
+    case "$NEWSSID$NEWPASS" in *[!A-Za-z0-9._@\ -]*)
+      MSG="Nama dan password hanya huruf, angka, titik, garis bawah, strip, @, dan spasi.";;
+    *)
+      if [ -n "$NEWSSID" ] && [ ${#NEWSSID} -le 32 ] && [ ${#NEWPASS} -ge 8 ] && [ ${#NEWPASS} -le 63 ]; then
+        awk -v ssid="$NEWSSID" -v pass="$NEWPASS" '{gsub(/name="WifiSsid">[^<]*</,"name=\"WifiSsid\">&quot;" ssid "&quot;<"); gsub(/name="Passphrase">[^<]*</,"name=\"Passphrase\">" pass "<"); print}' "$CFG" > "$CFG.tmp" && mv "$CFG.tmp" "$CFG"
+        MSG="Setelan tersimpan. Restart hotspot buat menerapkannya."
+      else
+        MSG="Nama maksimal 32 karakter, password 8 sampai 63 karakter."
+      fi;;
+    esac
   fi
 fi
 
@@ -63,9 +71,10 @@ MODEL=$(getprop ro.product.model)
 ANDROID=$(getprop ro.build.version.release)
 DATA=$(settings get global mobile_data 2>/dev/null)
 [ "$DATA" = "1" ] && DATA="NYALA" || DATA="MATI"
-CLIENTS=$(awk '$6=="ap0" && $3=="0x2" {printf "<div class=row><span>%s</span><span class=mono>%s</span></div>", $1, $4}' /proc/net/arp)
+NEIGH=$(ip neigh show dev ap0 2>/dev/null | grep -E "REACHABLE|DELAY|PROBE")
+CLIENTS=$(printf '%s\n' "$NEIGH" | awk 'NF{printf "<div class=row><span>%s</span><span class=mono>%s</span></div>", $1, $3}')
 [ -n "$CLIENTS" ] || CLIENTS='<p class=muted>Belum ada perangkat konek.</p>'
-NCLIENT=$(awk '$6=="ap0" && $3=="0x2"' /proc/net/arp | wc -l)
+NCLIENT=$(printf '%s\n' "$NEIGH" | grep -c .)
 
 printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
 cat <<HTML
@@ -106,9 +115,9 @@ cat <<HTML
 
 <section class="card"><h2>BATERAI &amp; SUHU</h2>
 <span class="big">$BATT%</span> <b>Status: $BSTAT</b>
-<p class="muted">Jendela cas 30% sampai 90%, dijaga ACC.</p>
+<p class="muted">Target cas ACC 30% sampai 90%, kalau modul ACC terpasang.</p>
 <div class="bar"><i style="width:$BATT%"></i></div>
-<p>Suhu: <b>$TEMP°C</b> <span class="muted">batas 40°C sampai 45°C</span></p></section>
+<p>Suhu: <b>$TEMP°C</b> <span class="muted">target ACC 40°C sampai 45°C</span></p></section>
 
 <section class="card"><h2>JARINGAN SUMBER</h2>
 <div class="row"><span>WiFi sumber</span><b>$WIFISSID</b></div>
@@ -120,7 +129,7 @@ $OPROW
 <section class="card"><h2>PERANGKAT TERHUBUNG ($NCLIENT)</h2>$CLIENTS</section>
 
 <section class="card"><h2>SETELAN HOTSPOT</h2>
-<form method="post" action="/">
+<form method="post" action="/cgi-bin/index.cgi"><input type="hidden" name="token" value="$TOKEN">
 <label>Nama Hotspot (SSID)</label><input name="ssid" value="$SSID" maxlength="32">
 <label>Password baru</label><input name="pass" type="password" minlength="8" placeholder="Minimal 8 karakter">
 <button class="save" type="submit">SIMPAN SETELAN</button></form>
@@ -128,8 +137,8 @@ $OPROW
 
 <section class="card"><h2>AKSI &amp; SISTEM</h2>
 <div class="actions">
-<a class="btn restart" href="/?action=restart">Restart Hotspot</a>
-<a class="btn reboot" href="/?action=reboot" onclick="return confirm('Reboot HP sekarang?')">Reboot HP</a>
+<form method="post" action="/cgi-bin/index.cgi"><input type="hidden" name="token" value="$TOKEN"><input type="hidden" name="action" value="restart"><button class="restart" type="submit">Restart Hotspot</button></form>
+<form method="post" action="/cgi-bin/index.cgi" onsubmit="return confirm('Reboot HP sekarang?')"><input type="hidden" name="token" value="$TOKEN"><input type="hidden" name="action" value="reboot"><button class="reboot" type="submit">Reboot HP</button></form>
 </div>
 <div class="row"><span>Blokir Iklan</span><b>Coming Soon</b></div></section>
 
