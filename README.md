@@ -2,7 +2,7 @@
 
 Ubah HP Android bekas jadi modem hotspot otomatis. Gratis, buat siapa saja.
 
-HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Panel setelan modem bisa dibuka dari browser HP yang konek hotspot: baterai, suhu, jaringan sumber, perangkat terhubung, ganti nama dan password, restart hotspot, reboot HP. Semua data dibaca langsung dari HP, tidak ada angka karangan. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script. Password hotspot tersimpan plaintext di file setelan Android HP itu sendiri, itu bawaan Android.
+HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, ADB. Hotspot mati di tengah jalan, nyala lagi sendiri. Halaman laporan modem bisa dibuka dari browser HP yang konek hotspot: baterai, suhu, jaringan sumber, perangkat terhubung. Cuma laporan, tidak ada setelan dan tidak ada tombol. Semua data dibaca langsung dari HP, tidak ada angka karangan. Nama dan password hotspot ikut setelan HP itu sendiri, ganti kapan saja di Setelan, reboot berikutnya otomatis ikut, tanpa ubah script dan tanpa password tertulis di script. Password hotspot tersimpan plaintext di file setelan Android HP itu sendiri, itu bawaan Android.
 
 ## Syarat
 
@@ -22,15 +22,15 @@ sh install.sh
 ```
 
 3. Reboot HP. Tunggu sekitar 2 menit, hotspot muncul sendiri pakai nama dan password dari Setelan.
-4. HP lain konek hotspot itu. Panel setelan: buka rincian jaringan WiFi di HP yang konek, lihat alamat Router, buka `http://IP_ROUTER:8080` di browser.
+4. HP lain konek hotspot itu. Halaman laporan: buka rincian jaringan WiFi di HP yang konek, lihat alamat Router, buka `http://IP_ROUTER:8080` di browser.
 
 IP hotspot berubah tiap reboot, itu bawaan Android. Tiap habis reboot lihat alamat Router-nya dulu.
 
-## Panel setelan
+## Halaman laporan
 
-Panel tidak pakai login. Siapa pun yang konek hotspot dan membuka panel bisa restart hotspot, reboot HP, dan ganti nama serta password. Token di form hanya menghalangi serangan dari halaman web lain, bukan dari klien hotspot. Jangan bagi password hotspot ke orang yang tidak dipercaya.
+Halaman ini cuma laporan, tidak bisa mengubah apa pun. Jangan bagi password hotspot ke orang yang tidak dipercaya.
 
-Buka `http://IP_ROUTER:8080` dari perangkat yang konek hotspot. Isinya status hotspot, baterai dan suhu, WiFi sumber, operator, data seluler, lama nyala, perangkat terhubung, setelan nama dan password hotspot, restart hotspot, dan reboot HP. Blokir Iklan: Coming Soon.
+Buka `http://IP_ROUTER:8080` dari perangkat yang konek hotspot. Isinya status hotspot, baterai dan suhu, WiFi sumber, operator, data seluler, lama nyala, dan perangkat terhubung.
 
 ## Jaga baterai dan suhu
 
@@ -52,7 +52,7 @@ Di HP modem tidak perlu pasang apa-apa. Di HP pengontrol pasang aplikasi Scrcpy 
 
 ## Keamanan
 
-ADB dibuat otomatis lolos tanpa kotak izin, biar kontrol dari HP lain tidak nyangkut. Port ADB 5555 terbuka di semua antarmuka HP, siapa pun yang bisa menjangkau HP bisa mencoba konek. Penjaga utamanya password hotspot dan jaringan tempat HP berada: pemegang password bisa masuk ADB dan kontrol HP modem penuh. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
+ADB port 5555 nyala sendiri sesudah reboot. Perangkat pengontrol yang sudah dikenalkan masuk sendiri, perangkat baru harus disetujui dulu di HP modem. Port 5555 terbuka di semua antarmuka HP, jadi tetap jaga password hotspot dan jaringan tempat HP berada. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
 
 ## Copot
 
@@ -74,7 +74,7 @@ HP mati total baterai habis: nyalakan manual pakai tombol Power sekali, sesudah 
 
 ## HP yang sudah terbukti
 
-- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, panel setelan data real di browser, laptop lama konek sesudah band 2,4 GHz dan WPA2, cas berhenti di 90 persen.
+- Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, halaman laporan data real di browser, laptop lama konek sesudah band 2,4 GHz dan WPA2, cas berhenti di 90 persen.
 
 HP kamu jalan? Tambahkan ke daftar ini lewat pull request.
 

@@ -15,7 +15,7 @@ while true; do
       *) MODE=wpa3_transition ;;
     esac
     SSID=$(echo "$SSID" | sed 's/&quot;//g; s/"//g')
-    cmd wifi start-softap "$SSID" $MODE "$PASS" -b 1
+    cmd wifi start-softap "$SSID" $MODE "$PASS" -b 2
     sleep 10
     APNET=$(ip addr show ap0 | sed -n 's/.*inet \([0-9.]*\)\/24.*/\1/p' | sed 's/\.[0-9]*$/.0\/24/')
     iptables -t nat -C POSTROUTING -s $APNET ! -o ap0 -j MASQUERADE 2>/dev/null || iptables -t nat -A POSTROUTING -s $APNET ! -o ap0 -j MASQUERADE

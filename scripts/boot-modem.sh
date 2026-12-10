@@ -22,7 +22,7 @@ case $SEC in
   *) MODE=wpa3_transition ;;
 esac
 SSID=$(echo "$SSID" | sed 's/&quot;//g; s/"//g')
-cmd wifi start-softap "$SSID" $MODE "$PASS" -b 1
+cmd wifi start-softap "$SSID" $MODE "$PASS" -b 2
 sleep 10
 cmd wifi set-wifi-enabled enabled
 for i in $(seq 1 30); do
