@@ -2,22 +2,19 @@
 # Panel HpModem: data dibaca langsung dari HP tiap halaman dibuka.
 CFG=/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml
 [ -f "$CFG" ] || CFG=/data/misc/wifi/WifiConfigStoreSoftAp.xml
-BB=/data/adb/magisk/busybox
+esc() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/"/\&quot;/g'; }
 
 read_cfg() {
-  SSID=$(sed -n 's/.*name="WifiSsid">\([^<]*\)<.*/\1/p' "$CFG" | sed 's/&quot;//g; s/"//g')
-  PASS=$(sed -n 's/.*name="Passphrase">\([^<]*\)<.*/\1/p' "$CFG")
-  SEC=$(sed -n 's/.*name="SecurityType" value="\([0-9]*\)".*/\1/p' "$CFG")
-  case $SEC in 1) MODE=wpa2;; 3) MODE=wpa3;; *) MODE=wpa3_transition;; esac
+  SSID=$(sed -n 's/.*name="WifiSsid">\([^<]*\)<.*/\1/p' "$CFG" | sed 's/&quot;/"/g; s/&apos;/'/g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g; s/"//g')
 }
-
-
-
 read_cfg
 BATT=$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)
 BSTAT=$(cat /sys/class/power_supply/battery/status 2>/dev/null)
 TEMPRAW=$(cat /sys/class/power_supply/battery/temp 2>/dev/null)
-TEMP=$(awk -v t="$TEMPRAW" 'BEGIN{printf "%.1f", t/10}' 2>/dev/null | sed 's/\./,/')
+[ -n "$BATT" ] || BATT="?"
+[ -n "$BSTAT" ] || BSTAT="?"
+TEMP="?"
+[ -n "$TEMPRAW" ] && TEMP=$(awk -v t="$TEMPRAW" 'BEGIN{printf "%.1f", t/10}' 2>/dev/null | sed 's/\./,/')
 APIP=$(ip addr show ap0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\)\/24.*/\1/p')
 UP=$(awk '{d=int($1/86400);h=int($1%86400/3600);m=int($1%3600/60);printf "%d hari %d jam %d menit",d,h,m}' /proc/uptime)
 OPERATOR=$(getprop gsm.operator.alpha)
@@ -26,15 +23,16 @@ case "$OPERATOR" in ",") OPERATOR="";; esac
 WIFISSID=$(cmd wifi status 2>/dev/null | sed -n 's/.*connected to "\([^"]*\)".*/\1/p')
 WIFIIP=$(ip addr show wlan0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\)\/[0-9]*.*/\1/p')
 [ -n "$WIFISSID" ] || WIFISSID="Tidak konek WiFi"
-OPROW=""
-[ -n "$OPERATOR" ] && OPROW="<div class=row><span>Operator</span><b>$OPERATOR</b></div>"
 MODEL=$(getprop ro.product.model)
 ANDROID=$(getprop ro.build.version.release)
 DATA="MATI"
-ip addr show ccmni1 2>/dev/null | grep -q "inet " && DATA="NYALA"
+ip -o -4 addr show 2>/dev/null | grep -Eq " (ccmni[0-9]*|rmnet[^ ]*|v4-[^ ]*) " && DATA="NYALA"
 NEIGH=$(ip neigh show dev ap0 2>/dev/null | grep REACHABLE)
 CLIENTS=$(printf '%s\n' "$NEIGH" | awk 'NF{printf "<div class=row><span>%s</span><span class=mono>%s</span></div>", $1, $3}')
 [ -n "$CLIENTS" ] || CLIENTS='<p class=muted>Belum ada perangkat konek.</p>'
+SSID=$(printf %s "$SSID" | esc); WIFISSID=$(printf %s "$WIFISSID" | esc); OPERATOR=$(printf %s "$OPERATOR" | esc); MODEL=$(printf %s "$MODEL" | esc)
+OPROW=""
+[ -n "$OPERATOR" ] && OPROW="<div class=row><span>Operator</span><b>$OPERATOR</b></div>"
 NCLIENT=$(printf '%s\n' "$NEIGH" | grep -c .)
 
 printf 'Content-Type: text/html; charset=utf-8\r\n\r\n'
@@ -56,14 +54,6 @@ h2{font-size:13px;letter-spacing:.08em;margin:0 0 12px;color:#c9d1d9}
 .bar{height:8px;background:#30363d;border-radius:99px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:#3fb950}
 .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #21262d}
-label{display:block;font-size:13px;margin:12px 0 6px}
-input{width:100%;padding:13px;border-radius:10px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:16px}
-button,a.btn{display:block;width:100%;padding:15px;border:0;border-radius:10px;font-weight:800;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
-.save{background:#238636;color:#fff;margin-top:14px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.restart{background:#3a2d10;color:#e3b341;border:1px solid #9e6a03}
-.reboot{background:#3d1418;color:#f85149;border:1px solid #8e2c34}
-.msg{background:#123524;color:#3fb950;border-radius:10px;padding:12px;margin-bottom:14px}
 footer{text-align:center;color:#8b949e;font-size:13px}footer a{color:#58a6ff}
 </style></head><body><main>
 <div class="top"><b>HpModem</b><span class="badge">ROOTED</span></div>
@@ -86,10 +76,7 @@ $OPROW
 <div class="row"><span>Data seluler</span><b>$DATA</b></div>
 <div class="row"><span>Lama nyala</span><b>$UP</b></div></section>
 
-<section class="card"><h2>PERANGKAT TERHUBUNG ($NCLIENT)</h2>$CLIENTS</section>
-
-
-
+<section class="card"><h2>PERANGKAT AKTIF ($NCLIENT)</h2>$CLIENTS</section>
 <footer>HpModem · Hotspot HP Rooted Rumahan<br>
 <a href="https://github.com/agusdwijayanto/HpModem">HpModem di GitHub</a><br>
 Hemat · Jujur · Tanpa Scrcpy</footer>

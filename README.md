@@ -12,7 +12,7 @@ HP restart atau dinyalakan, semua nyala sendiri: WiFi, hotspot, data seluler, AD
 
 ## Cara pasang
 
-1. Atur nama dan password hotspot di Setelan HP dulu, sekali saja, keamanan WPA2 dan band 2,4 GHz biar perangkat lama ikut bisa konek. Password buat panjang dan tidak gampang ditebak.
+1. Atur nama dan password hotspot di Setelan HP dulu, sekali saja, keamanan WPA2. Band dipaksa script ke 2,4 GHz biar perangkat lama ikut bisa konek. Password buat panjang dan tidak gampang ditebak.
 2. Colok HP ke laptop, clone repo ini, jalankan pemasang:
 
 ```bash
@@ -52,7 +52,7 @@ Di HP modem tidak perlu pasang apa-apa. Di HP pengontrol pasang aplikasi Scrcpy 
 
 ## Keamanan
 
-ADB port 5555 nyala sendiri sesudah reboot. Perangkat pengontrol yang sudah dikenalkan masuk sendiri, perangkat baru harus disetujui dulu di HP modem. Port 5555 terbuka di semua antarmuka HP, jadi tetap jaga password hotspot dan jaringan tempat HP berada. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
+ADB port 5555 nyala sendiri sesudah reboot. Perangkat pengontrol yang sudah dikenalkan masuk sendiri, perangkat baru harus disetujui dulu di HP modem. Port 5555 dan halaman laporan 8080 dibatasi script hanya dari hotspot ap0, bukan dari WiFi sumber atau seluler. Tetap jaga password hotspot. Kenalkan HP pengontrol lewat USB dan setujui izin ADB sebelum LCD rusak atau sebelum HP dipakai tanpa layar. Watchdog menyalakan lagi hotspot yang dimatikan manual. Halaman laporan memperlihatkan SSID sumber, IP LAN sumber, operator, dan MAC perangkat aktif ke semua klien hotspot. Jangan bagi password ke orang yang tidak perlu. Kalau sudah terlanjur dibagi, ganti password di Setelan lalu reboot, password lama langsung tidak berlaku.
 
 ## Copot
 
@@ -77,6 +77,22 @@ HP mati total baterai habis: nyalakan manual pakai tombol Power sekali, sesudah 
 - Redmi Note 8 Pro (begonia), Evolution X 11.7 Android 16, Magisk 31.1. LCD rusak, kontrol penuh dari HP lain pakai Scrcpy. Terbukti: hotspot nyala sendiri sesudah reboot, internet dari SIM dan dari repeater WiFi, watchdog menyalakan lagi hotspot yang mati, halaman laporan data real di browser, laptop lama konek sesudah band 2,4 GHz dan WPA2, cas berhenti di 90 persen.
 
 HP kamu jalan? Tambahkan ke daftar ini lewat pull request.
+
+
+## Asumsi yang cuma teruji di begonia
+
+Nama interface ap0, wlan0, dan jalur data ccmni atau rmnet, lokasi WifiConfigStoreSoftAp.xml, path baterai sysfs, busybox Magisk, dan perintah cmd wifi start-softap bisa beda di HP lain. Cek dulu:
+
+```bash
+adb shell su -c "cmd wifi help | grep start-softap"
+adb shell su -c "ls /data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml /data/misc/wifi/WifiConfigStoreSoftAp.xml"
+adb shell su -c "ls /sys/class/power_supply/battery/capacity /sys/class/power_supply/battery/temp /data/adb/magisk/busybox"
+adb shell ip -o link
+adb shell getprop ro.build.version.release
+```
+
+ap0 baru muncul saat hotspot nyala. install.sh butuh Linux, macOS, WSL, atau Git Bash.
+
 
 ## Lisensi
 
